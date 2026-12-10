@@ -21,6 +21,11 @@ class User extends Authenticatable
         'name',
         'email',
         'password',
+        'role',
+        'nim_nip',
+        'angkatan',
+        'kontak',
+        'dosen_wali_id',
     ];
 
     /**
@@ -42,4 +47,16 @@ class User extends Authenticatable
         'email_verified_at' => 'datetime',
         'password' => 'hashed',
     ];
+
+    // Relasi: Satu mahasiswa memiliki banyak pengajuan kegiatan
+    public function pengajuanKegiatans()
+    {
+        return $this->hasMany(PengajuanKegiatan::class, 'user_id');
+    }
+
+    // Relasi: Mahasiswa terhubung ke satu Dosen Wali
+    public function dosenWali()
+    {
+        return $this->belongsTo(User::class, 'dosen_wali_id');
+    }
 }
