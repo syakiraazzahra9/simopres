@@ -5,16 +5,27 @@
 <div class="row g-4 mb-4">
     <div class="col-md-8">
         <div class="card card-simopres h-100 p-4" style="background: linear-gradient(135deg, #FADADD 0%, #FAF3E0 100%);">
-            <h4 class="fw-bold mb-1" style="color: #B85D6F;">Halo, {{ auth()->user()->name }}! 👋</h4>
-            <p class="mb-2 text-muted">NIM: <strong>{{ auth()->user()->nim_nip }}</strong> | Angkatan: <strong>{{ auth()->user()->angkatan }}</strong></p>
-            <p class="small mb-0">Dosen Wali: <strong>{{ auth()->user()->dosenWali->name ?? 'Belum ditentukan' }}</strong></p>
+            <div class="d-flex justify-content-between align-items-start flex-wrap gap-2">
+                <div>
+                    <h4 class="fw-bold mb-1" style="color: #B85D6F;">Halo, {{ auth()->user()->name }}! 👋</h4>
+                    <p class="mb-2 text-muted">NIM: <strong>{{ auth()->user()->nim_nip }}</strong> | Angkatan: <strong>{{ auth()->user()->angkatan }}</strong></p>
+                    <p class="small mb-0">Dosen Wali: <strong>{{ auth()->user()->dosenWali->name ?? 'Belum ditentukan' }}</strong></p>
+                </div>
+                <button onclick="window.print()" class="btn btn-sm btn-outline-dark rounded-3 bg-white">
+                    🖨️ Cetak Rekap Poin
+                </button>
+            </div>
         </div>
     </div>
     <div class="col-md-4">
         <div class="card card-simopres h-100 p-4 text-center justify-content-center">
             <span class="text-muted small fw-semibold text-uppercase">Total Poin Tervalidasi</span>
             <h1 class="display-4 fw-bold my-1" style="color: #B85D6F;">{{ $totalPoin }}</h1>
-            <span class="badge badge-soft-pink mx-auto px-3 py-1">Target Minimal: 100 Poin</span>
+            @php $persen = min(100, ($totalPoin / 100) * 100); @endphp
+            <div class="progress my-2" style="height: 8px; background-color: #FAF3E0;">
+                <div class="progress-bar" role="progressbar" style="--w: {{ $persen }}%; width: var(--w); background-color: #B85D6F;"></div>
+            </div>
+            <span class="badge badge-soft-pink mx-auto px-3 py-1">Target Minimal: 100 Poin ({{ round($persen) }}%)</span>
         </div>
     </div>
 </div>
@@ -62,7 +73,7 @@
         </div>
     </div>
 
-    <!-- Riwayat Pengajuan Poin -->
+    <!-- Kolom Kanan: Riwayat Pengajuan + Catatan Dosen Wali -->
     <div class="col-md-7">
         <div class="card card-simopres mb-4">
             <div class="card-header card-header-cream py-3">
@@ -105,6 +116,26 @@
                         </tbody>
                     </table>
                 </div>
+            </div>
+        </div>
+
+        <!-- Kartu Catatan Evaluasi dari Dosen Wali -->
+        <div class="card card-simopres">
+            <div class="card-header card-header-cream py-3">
+                💬 Catatan & Arahan Dosen Wali
+            </div>
+            <div class="card-body small">
+                @forelse($catatans as $cat)
+                    <div class="p-3 mb-2 rounded-3" style="background-color: #FAF3E0; border-left: 4px solid #B85D6F;">
+                        <div class="d-flex justify-content-between align-items-center mb-1">
+                            <strong style="color: #B85D6F;">{{ $cat->dosen->name ?? 'Dosen Wali' }}</strong>
+                            <span class="text-muted">{{ $cat->created_at->format('d M Y, H:i') }}</span>
+                        </div>
+                        <p class="mb-0 text-dark">{{ $cat->isi_catatan }}</p>
+                    </div>
+                @empty
+                    <p class="text-muted text-center py-3 mb-0">Belum ada catatan evaluasi dari Dosen Wali.</p>
+                @endforelse
             </div>
         </div>
     </div>
