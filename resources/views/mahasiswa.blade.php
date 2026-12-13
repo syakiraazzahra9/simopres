@@ -11,9 +11,9 @@
                     <p class="mb-2 text-muted">NIM: <strong>{{ auth()->user()->nim_nip }}</strong> | Angkatan: <strong>{{ auth()->user()->angkatan }}</strong></p>
                     <p class="small mb-0">Dosen Wali: <strong>{{ auth()->user()->dosenWali->name ?? 'Belum ditentukan' }}</strong></p>
                 </div>
-                <button onclick="window.print()" class="btn btn-sm btn-outline-dark rounded-3 bg-white">
-                    🖨️ Cetak Rekap Poin
-                </button>
+        <a href="{{ route('mahasiswa.cetak_pdf') }}" target="_blank" class="btn btn-sm btn-pink rounded-3">
+            🖨️ Cetak Transkrip PDF
+        </a>
             </div>
         </div>
     </div>

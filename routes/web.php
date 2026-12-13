@@ -20,6 +20,7 @@ Route::middleware('auth')->group(function () {
     Route::middleware('role:mahasiswa')->group(function () {
         Route::post('/mahasiswa/ajukan', [MahasiswaController::class, 'store'])->name('mahasiswa.ajukan');
         Route::delete('/mahasiswa/ajukan/{id}', [MahasiswaController::class, 'destroy'])->name('mahasiswa.hapus');
+        Route::get('/mahasiswa/cetak-pdf', [MahasiswaController::class, 'cetakPdf'])->name('mahasiswa.cetak_pdf');
     });
 
     // Fitur Admin (Hanya role admin)

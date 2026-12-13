@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\PengajuanKegiatan;
+use Barryvdh\DomPDF\Facade\Pdf;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
 
@@ -45,5 +46,22 @@ class MahasiswaController extends Controller
 
         $pengajuan->delete();
         return back()->with('success', 'Pengajuan berhasil dibatalkan dan dihapus.');
+    }
+
+    public function cetakPdf()
+    {
+        $user = auth()->user();
+        $pengajuans = PengajuanKegiatan::with('kategori')
+            ->where('user_id', $user->id)
+            ->where('status', 'disetujui')
+            ->orderBy('tanggal_kegiatan', 'asc')
+            ->get();
+
+        $totalPoin = $pengajuans->sum(fn($p) => $p->kategori->bobot_poin);
+
+        $pdf = Pdf::loadView('pdf.transkrip', compact('user', 'pengajuans', 'totalPoin'))
+            ->setPaper('a4', 'portrait');
+
+        return $pdf->stream('Transkrip_Poin_' . $user->nim_nip . '.pdf');
     }
 }
