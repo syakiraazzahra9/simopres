@@ -16,17 +16,28 @@ Route::get('/dashboard', [DashboardController::class, 'index'])
     ->name('dashboard');
 
 Route::middleware('auth')->group(function () {
-    // Fitur Mahasiswa
-    Route::post('/mahasiswa/ajukan', [MahasiswaController::class, 'store'])->name('mahasiswa.ajukan');
-    Route::delete('/mahasiswa/ajukan/{id}', [MahasiswaController::class, 'destroy'])->name('mahasiswa.hapus');
+    // Fitur Mahasiswa (Hanya role mahasiswa)
+    Route::middleware('role:mahasiswa')->group(function () {
+        Route::post('/mahasiswa/ajukan', [MahasiswaController::class, 'store'])->name('mahasiswa.ajukan');
+        Route::delete('/mahasiswa/ajukan/{id}', [MahasiswaController::class, 'destroy'])->name('mahasiswa.hapus');
+    });
 
-    // Fitur Admin
-    Route::post('/admin/validasi/{id}', [AdminController::class, 'validasi'])->name('admin.validasi');
-    Route::post('/admin/kategori', [AdminController::class, 'storeKategori'])->name('admin.kategori.store');
-    Route::delete('/admin/kategori/{id}', [AdminController::class, 'destroyKategori'])->name('admin.kategori.destroy');
+    // Fitur Admin (Hanya role admin)
+    Route::middleware('role:admin')->group(function () {
+        Route::post('/admin/validasi/{id}', [AdminController::class, 'validasi'])->name('admin.validasi');
+        Route::post('/admin/kategori', [AdminController::class, 'storeKategori'])->name('admin.kategori.store');
+        Route::delete('/admin/kategori/{id}', [AdminController::class, 'destroyKategori'])->name('admin.kategori.destroy');
 
-    // Fitur Dosen Wali
-    Route::post('/dosen/catatan', [DosenController::class, 'storeCatatan'])->name('dosen.catatan.store');
+        // Manajemen Akun Pengguna & Plotting Dosen Wali
+        Route::post('/admin/users', [AdminController::class, 'storeUser'])->name('admin.users.store');
+        Route::patch('/admin/users/{id}/dosen-wali', [AdminController::class, 'updateDosenWali'])->name('admin.users.dosen_wali');
+        Route::delete('/admin/users/{id}', [AdminController::class, 'destroyUser'])->name('admin.users.destroy');
+    });
+
+    // Fitur Dosen Wali (Hanya role dosen)
+    Route::middleware('role:dosen')->group(function () {
+        Route::post('/dosen/catatan', [DosenController::class, 'storeCatatan'])->name('dosen.catatan.store');
+    });
 
     // Profil Bawaan Breeze
     Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');

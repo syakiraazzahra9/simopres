@@ -24,7 +24,10 @@ class DashboardController extends Controller
         if ($user->role === 'admin') {
             $pengajuans = PengajuanKegiatan::with(['user', 'kategori'])->latest()->get();
             $kategoris = KategoriKegiatan::all();
-            return view('admin', compact('pengajuans', 'kategoris'));
+            $users = User::with('dosenWali')->orderBy('role')->orderBy('name')->get();
+            $dosens = User::where('role', 'dosen')->orderBy('name')->get();
+
+            return view('admin', compact('pengajuans', 'kategoris', 'users', 'dosens'));
         }
 
         if ($user->role === 'dosen') {
